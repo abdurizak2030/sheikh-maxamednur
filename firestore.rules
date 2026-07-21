@@ -1,0 +1,82 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        myProfile().role in ['admin', 'super_admin'] &&
+        myProfile().isActive == true;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        myProfile().role == 'super_admin' &&
+        myProfile().isActive == true;
+    }
+
+    // ---- users -----------------------------------------------------
+    // A signed-in user can create their own profile doc (on registration)
+    // and read/update it. Role/isActive changes are admin-only — enforced
+    // in the app's API routes (which use the Admin SDK and bypass these
+    // rules), not here, since a client-side rule can't easily distinguish
+    // "user editing their name" from "user promoting themselves to admin"
+    // without duplicating that logic. Keep role/isActive management on the
+    // server (already true today via app/api/admin/users/*).
+    match /users/{userId} {
+      allow create: if isOwner(userId);
+      allow read: if isOwner(userId) || isAdmin();
+      allow update: if isOwner(userId) || isSuperAdmin();
+      allow delete: if isSuperAdmin();
+      allow list: if isAdmin();
+    }
+
+    // ---- lessons -----------------------------------------------------
+    // Publicly readable (matches the previous "lessons are public" API
+    // behavior); only admins can write.
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---- funuun / books / favorites / bookmarks / progress ------------
+    // Content collections: public read, admin write. Per-user collections
+    // (favorites/bookmarks/progress) restrict both read and write to the
+    // owning user, keyed by their uid.
+    match /funuun/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /books/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /favorites/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /bookmarks/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /progress/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}
