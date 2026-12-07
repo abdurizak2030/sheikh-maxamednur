@@ -1,0 +1,87 @@
+{
+  "expo": {
+    "name": "SH MAXAMEDNUR",
+    "slug": "sh-maxamednur",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/branding/logo.png",
+    "scheme": "shmaxamednur",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.duruus.maxamednur"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0916",
+        "foregroundImage": "./assets/branding/adaptive.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.duruus.maxamednur",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"
+      ],
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"
+      ]
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/branding/logo.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0A0916",
+          "image": "./assets/branding/logo.png",
+          "imageWidth": 140
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-asset",
+      "expo-video",
+      "@config-plugins/react-native-pdf",
+      "@config-plugins/react-native-blob-util",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SH ANWAR uses your photos so you can choose a profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "backgroundColor": "#0A0916",
+    "extra": {
+      "eas": {
+        "projectId": "aeab3680-e739-4072-a919-3581f79a8663"
+      },
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    },
+    "owner": "abdurizak2030"
+  }
+}

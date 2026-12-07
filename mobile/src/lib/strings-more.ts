@@ -1,0 +1,66 @@
+/** Strings for the profile, settings, player, playlist and video screens. */
+const so = {
+  funuun: 'Funuun', funuunTitle: 'Funuunka Cilmiga', funuunHint: 'Dooro fan si aad u aragto kutubtiisa iyo casharradiisa.', edit: 'Wax ka beddel', title: 'Cinwaanka', description: 'Sharaxaad', lessonNumber: 'Lambarka casharka', hello: 'Soo dhawoow,', heroRole: 'Aqoonyahan & Macallin Islaami ah', newLessons: 'Casharro cusub', dailyReminder: 'Xusuusin maalinle', playAll: 'Dhegeyso dhammaan', save: 'Kaydi', saved: 'La kaydiyay', markFinished: 'Calaamadee dhammeeyay', finished: 'Waa dhammeeyay', overview: 'Guudmar', members: 'Xubnaha', storage: 'Kaydka', openReports: 'Fariimo furan', colour: 'Midabka', addVideo: 'Ku dar muuqaal', savedBooks: 'Kutubta la kaydiyay',
+  gallery: 'Sawirro', photos: 'sawir', newAlbum: 'Albam cusub', addPhoto: 'Ku dar sawir', setCover: 'Ka dhig dabool', continueListening: 'Sii wad dhegaysiga', browseAll: 'Dhammaan eeg', lessonsCount: 'cashar', mylist: 'Liiskayga', playlists: 'Liisaska', favorites: 'Jeclaystay',
+  recentlyPlayed: 'Dhawaan la dhegaystay', mySaved: 'Waxaan kaydsaday', preferences: 'Dookhyada', help: 'Caawimaad',
+  appearance: 'Muuqaalka', dark: 'Madow', settings: 'Dejinta', helpSupport: 'Caawimaad iyo taageero',
+  about: 'Ku saabsan SH MAXAMEDNUR', shareApp: 'La wadaag app-ka', editProfile: 'Beddel astaanta', changePhoto: 'Beddel sawirka',
+  removePhoto: 'Tirtir sawirka', photoLocal: 'Sawirkan wuxuu ku kaydsan yahay qalabkan oo keliya.',
+  superAdmin: 'Maamule guud', scholarAdmin: 'Maamule', editor: 'Tifaftire', member: 'Xubin', guestName: 'Marti',
+  appearanceNote: 'SH MAXAMEDNUR wuxuu leeyahay muuqaal madow oo keliya.', aboutText: 'App-kan wuxuu hal meel isugu keenayaa duruusta Sheekh Maxamednuur Ibraahim: fanniyada, kutubta iyo casharrada cod ahaan, PDF-yada kutubta iyo sawirrada. Waad dhegaysan kartaa, akhrisan kartaa, soona dejisan kartaa.',
+  version: 'Nooca', newPlaylist: 'Liis cusub', playlistName: 'Magaca liiska', create: 'Samee', deletePlaylist: 'Tirtir liiska',
+  confirmDelete: 'Mar kale riix si aad u tirtirto', addToPlaylist: 'Ku dar liis', added: 'Waa lagu daray',
+  speed: 'Xawaaraha', sleepTimer: 'Saacadda hurdada', off: 'Dami', minutes: 'daqiiqo', queue: 'Xiga', shuffle: 'Isku qas',
+  repeat: 'Ku celi', next: 'Casharka xiga', previous: 'Casharka hore', forward: '15 ilbiriqsi hore',
+  rewind: '15 ilbiriqsi dib', favorite: 'Jecel', seek: 'U bood', close: 'Xidh', categories: 'Qaybaha', otherVideos: 'Muuqaallo kale',
+  users: 'Isticmaalayaasha', makeEditor: 'Ka dhig tifaftire', makeMember: 'Ka dhig xubin', suspend: 'Hakad geli',
+  activate: 'Dib u fur', videoLink: 'Xiriirka YouTube ama Vimeo (https)', uploadVideo: 'Soo geli muuqaal (fayl)', videoFile: 'Muuqaal', orLink: 'Ama, haddii aad rabto, xiriir YouTube/Vimeo:',
+  privacy: 'Asturnaanta', deleteAccount: 'Tirtir akoonka', deleteNote: 'Akoonkaaga iyo xogtaada (jecelyada, liisaska, taariikhda dhageysiga, fariimaha) si buuxda ayaa loo tirtiraa. Lama soo celin karo.', deleteConfirm: 'Haa, tirtir akoonkayga', accountDeleted: 'Akoonka waa la tirtiray',
+  playlist: 'Liis', getApp: 'Soo deji app-ka', soon: 'dhowaan',
+  messages: 'Fariimaha', noMessages: 'Weli fariin lama soo dirin', sendNotice: 'Dir ogeysiis', noticeTitle: 'Cinwaanka ogeysiiska', noticeBody: 'Qoraalka ogeysiiska', cover: 'Sawirka daboolka', welcomeHome: 'Ku soo dhawoow SH MAXAMEDNUR! Akoonkaaga waa diyaar.', dismiss: 'Xir',
+};
+export type More = typeof so;
+
+const en: More = {
+  funuun: 'Funuun', funuunTitle: 'Fields of Knowledge', funuunHint: 'Choose a field to see its books and lessons.', edit: 'Edit', title: 'Title', description: 'Description', lessonNumber: 'Lesson number', hello: 'Welcome,', heroRole: 'Islamic Scholar & Teacher', newLessons: 'New Lessons Available', dailyReminder: 'Daily reminder', playAll: 'Play all', save: 'Save', saved: 'Saved', markFinished: 'Mark as finished', finished: 'Finished', overview: 'Overview', members: 'Members', storage: 'Storage', openReports: 'Open messages', colour: 'Colour', addVideo: 'Add video', savedBooks: 'Saved books',
+  gallery: 'Gallery', photos: 'photos', newAlbum: 'New album', addPhoto: 'Add photo', setCover: 'Use as cover', continueListening: 'Continue listening', browseAll: 'See all', lessonsCount: 'lessons', mylist: 'My List', playlists: 'Playlists', favorites: 'Favorites',
+  recentlyPlayed: 'Recently played', mySaved: 'My saved items', preferences: 'Preferences', help: 'Help',
+  appearance: 'Appearance', dark: 'Dark', settings: 'Settings', helpSupport: 'Help and support',
+  about: 'About SH MAXAMEDNUR', shareApp: 'Share the app', editProfile: 'Edit profile', changePhoto: 'Change photo',
+  removePhoto: 'Remove photo', photoLocal: 'This photo is saved on this device only.',
+  superAdmin: 'Super admin', scholarAdmin: 'Admin', editor: 'Editor', member: 'Member', guestName: 'Guest',
+  appearanceNote: 'SH MAXAMEDNUR has a dark appearance only.', aboutText: 'This app brings together the lessons of Sheikh Maxamednur Ibrahim: subjects, books and audio lessons, the PDF books and the photo gallery. You can listen, read and download.',
+  version: 'Version', newPlaylist: 'New playlist', playlistName: 'Playlist name', create: 'Create', deletePlaylist: 'Delete playlist',
+  confirmDelete: 'Press again to delete', addToPlaylist: 'Add to playlist', added: 'Added',
+  speed: 'Speed', sleepTimer: 'Sleep timer', off: 'Off', minutes: 'min', queue: 'Up next', shuffle: 'Shuffle',
+  repeat: 'Repeat', next: 'Next lesson', previous: 'Previous lesson', forward: 'Forward 15 seconds',
+  rewind: 'Back 15 seconds', favorite: 'Favorite', seek: 'Seek', close: 'Close', categories: 'Categories', otherVideos: 'Other videos',
+  users: 'Users', makeEditor: 'Make editor', makeMember: 'Make member', suspend: 'Suspend',
+  activate: 'Reactivate', videoLink: 'YouTube or Vimeo link (https)', uploadVideo: 'Upload video file', videoFile: 'Video', orLink: 'Or, if you prefer, a YouTube/Vimeo link:',
+  privacy: 'Privacy', deleteAccount: 'Delete account', deleteNote: 'Your account and its data (favorites, playlists, listening history, messages) are deleted for good. This cannot be undone.', deleteConfirm: 'Yes, delete my account', accountDeleted: 'The account was deleted',
+  playlist: 'Playlist', getApp: 'Get the app', soon: 'coming soon',
+  messages: 'Messages', noMessages: 'No messages yet', sendNotice: 'Send notification', noticeTitle: 'Notification title', noticeBody: 'Notification text', cover: 'Cover image', welcomeHome: 'Welcome to SH MAXAMEDNUR! Your account is ready.', dismiss: 'Close',
+};
+
+const ar: More = {
+  funuun: 'الفنون', funuunTitle: 'فنون العلم', funuunHint: 'اختر فنًّا لترى كتبه ودروسه.', edit: 'تعديل', title: 'العنوان', description: 'الوصف', lessonNumber: 'رقم الدرس', hello: 'مرحبًا،', heroRole: 'عالم ومعلم إسلامي', newLessons: 'دروس جديدة متاحة', dailyReminder: 'تذكير اليوم', playAll: 'تشغيل الكل', save: 'حفظ', saved: 'محفوظ', markFinished: 'تعليم كمنتهٍ', finished: 'تم الانتهاء', overview: 'نظرة عامة', members: 'الأعضاء', storage: 'التخزين', openReports: 'رسائل مفتوحة', colour: 'اللون', addVideo: 'إضافة فيديو', savedBooks: 'الكتب المحفوظة',
+  gallery: 'الصور', photos: 'صورة', newAlbum: 'ألبوم جديد', addPhoto: 'إضافة صورة', setCover: 'اجعلها غلافاً', continueListening: 'تابع الاستماع', browseAll: 'عرض الكل', lessonsCount: 'درس', mylist: 'قائمتي', playlists: 'قوائم التشغيل', favorites: 'المفضلة',
+  recentlyPlayed: 'استمعت إليه مؤخراً', mySaved: 'محفوظاتي', preferences: 'التفضيلات', help: 'المساعدة',
+  appearance: 'المظهر', dark: 'داكن', settings: 'الإعدادات', helpSupport: 'المساعدة والدعم',
+  about: 'عن SH MAXAMEDNUR', shareApp: 'مشاركة التطبيق', editProfile: 'تعديل الملف', changePhoto: 'تغيير الصورة',
+  removePhoto: 'حذف الصورة', photoLocal: 'تُحفظ هذه الصورة على هذا الجهاز فقط.',
+  superAdmin: 'مشرف عام', scholarAdmin: 'مشرف', editor: 'محرر', member: 'عضو', guestName: 'زائر',
+  appearanceNote: 'مظهر SH MAXAMEDNUR داكن فقط.', aboutText: 'يجمع هذا التطبيق دروس الشيخ محمد نور إبراهيم في مكان واحد: الفنون والكتب والدروس الصوتية، وملفات الكتب والصور. يمكنك الاستماع والقراءة والتنزيل.',
+  version: 'الإصدار', newPlaylist: 'قائمة جديدة', playlistName: 'اسم القائمة', create: 'إنشاء', deletePlaylist: 'حذف القائمة',
+  confirmDelete: 'اضغط مرة أخرى للحذف', addToPlaylist: 'إضافة إلى قائمة', added: 'أُضيف',
+  speed: 'السرعة', sleepTimer: 'مؤقت النوم', off: 'إيقاف', minutes: 'دقيقة', queue: 'التالي', shuffle: 'عشوائي',
+  repeat: 'تكرار', next: 'الدرس التالي', previous: 'الدرس السابق', forward: 'تقديم ١٥ ثانية',
+  rewind: 'إرجاع ١٥ ثانية', favorite: 'مفضلة', seek: 'انتقال', close: 'إغلاق', categories: 'الأقسام', otherVideos: 'مقاطع أخرى',
+  users: 'المستخدمون', makeEditor: 'تعيين محرراً', makeMember: 'تعيين عضواً', suspend: 'إيقاف الحساب',
+  activate: 'إعادة التفعيل', videoLink: 'رابط يوتيوب أو فيميو (https)', uploadVideo: 'رفع ملف فيديو', videoFile: 'فيديو', orLink: 'أو، إن شئت، رابط يوتيوب/فيميو:',
+  privacy: 'الخصوصية', deleteAccount: 'حذف الحساب', deleteNote: 'يُحذف حسابك وبياناته (المفضلة والقوائم وسجل الاستماع والرسائل) نهائيًا، ولا يمكن التراجع.', deleteConfirm: 'نعم، احذف حسابي', accountDeleted: 'تم حذف الحساب',
+  playlist: 'قائمة', getApp: 'حمّل التطبيق', soon: 'قريبًا',
+  messages: 'الرسائل', noMessages: 'لا توجد رسائل بعد', sendNotice: 'إرسال إشعار', noticeTitle: 'عنوان الإشعار', noticeBody: 'نص الإشعار', cover: 'صورة الغلاف', welcomeHome: 'مرحباً بك في SH MAXAMEDNUR! حسابك جاهز.', dismiss: 'إغلاق',
+};
+
+export const more = { so, en, ar };

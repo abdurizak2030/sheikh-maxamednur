@@ -1,0 +1,103 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { GoogleButton } from '@/components/GoogleButton';
+import { Button, Card, Field, Logo, Message, Screen, T } from '@/components/ui';
+import { auth, useAuth, type Result } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n';
+import { prefs } from '@/lib/prefs';
+
+export default function Login() {
+  const { t } = useI18n();
+  const { session } = useAuth();
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [result, setResult] = useState<Result>();
+  const [busy, setBusy] = useState('');
+
+  const run = async (what: string, action: () => Promise<Result>) => {
+    setBusy(what);
+    setResult(undefined);
+    try {
+      setResult(await action());
+    } catch {
+      setResult({ ok: false, message: 'authFailed' });
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const [code, setCode] = useState('');
+  // A new email account, or one never confirmed, needs the code Neon sent to that address.
+  const [needCode, setNeedCode] = useState(false);
+
+  const submit = () => {
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setResult({ ok: false, message: 'badEmail' });
+    run('email', async () => {
+      const r = await (creating ? auth.register(name, email, password) : auth.signIn(email, password));
+      if (r.message === 'confirmEmail' || r.message === 'notConfirmed') setNeedCode(true);
+      return r;
+    });
+  };
+
+  // Once signed in, go straight into the app: back to the page that asked, or home.
+  useEffect(() => {
+    if (!session) return;
+    prefs.set('welcomed', '1').catch(() => {});
+    const to = typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') && next !== '/login' ? next : '/';
+    router.replace(to as never);
+  }, [session, next]);
+
+  return (
+    <Screen back narrow title={creating ? t.register : t.signIn}>
+      <View className="items-center py-2">
+        <Logo size={96} />
+      </View>
+
+      {session ? null : needCode ? (
+        <Card>
+          <T className="text-white">{t.confirmEmail}</T>
+          <T className="text-muted">{email.trim()}</T>
+          <Field label={t.code} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 8))}
+            keyboardType="number-pad" autoComplete="one-time-code" />
+          {result && result.message !== 'confirmEmail' && result.message !== 'notConfirmed'
+            ? <Message good={result.ok} text={t[result.message]} /> : null}
+          <Button label={t.verify} busy={busy === 'code'} disabled={code.length < 4}
+            onPress={() => run('code', () => auth.verifyCode(email, code, password))} />
+          <Pressable accessibilityRole="button" onPress={() => run('resend', () => auth.resendCode(email))}>
+            <Text className="text-center font-semibold text-accent">{t.resendCode}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => { setNeedCode(false); setCode(''); setResult(undefined); }}>
+            <Text className="text-center text-muted">{t.back}</Text>
+          </Pressable>
+        </Card>
+      ) : (
+        <Card>
+          <GoogleButton label={t.google} busy={busy === 'google'} onPress={() => run('google', auth.google)} />
+          <Text className="text-center text-muted">{t.or}</Text>
+          {creating ? <Field label={t.fullName} value={name} onChangeText={setName} autoComplete="name" /> : null}
+          <Field label={t.email} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email"
+            keyboardType="email-address" />
+          <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
+            autoComplete={creating ? 'new-password' : 'current-password'} onSubmitEditing={submit} />
+          {result ? <Message good={result.ok} text={t[result.message]} /> : null}
+          <Button label={creating ? t.register : t.signIn} busy={busy === 'email'} disabled={!email || !password}
+            onPress={submit} />
+          <Pressable accessibilityRole="button" onPress={() => { setCreating(!creating); setResult(undefined); }}>
+            <Text className="text-center font-semibold text-accent">{creating ? t.haveAccount : t.noAccount}</Text>
+          </Pressable>
+          {!creating ? (
+            <Pressable accessibilityRole="button" onPress={() =>
+              email.trim() ? run('reset', () => auth.reset(email)) : setResult({ ok: false, message: 'badEmail' })}>
+              <Text className="text-center text-muted">{t.forgot}</Text>
+            </Pressable>
+          ) : null}
+        </Card>
+      )}
+    </Screen>
+  );
+}
