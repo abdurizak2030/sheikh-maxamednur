@@ -66,6 +66,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
+    "r2:check": "node --env-file-if-exists=.env scripts/r2-check.mjs",
     "db:setup": "node --env-file-if-exists=.env scripts/db-setup.mjs",
     "emails:preview": "node scripts/email-previews.mjs",
     "web:build": "expo export --platform web",
