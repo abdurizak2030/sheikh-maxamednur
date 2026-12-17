@@ -2,3 +2,4 @@
 .schema.sql
 .env.local
 .env*.local
+releases/
