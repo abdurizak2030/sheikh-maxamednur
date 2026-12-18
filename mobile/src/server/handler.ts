@@ -5,39 +5,11 @@ import { join } from './member.ts';
 import {
   HttpError, body, isStaff, json, requireStaff, requireUser, text, uuid, type Deps, type User,
 } from './core.ts';
-import { adminReportEmail, reportReceivedEmail, reportReplyEmail, welcomeEmail, type Mail } from './emails.ts';
 
 const WELCOME_TITLE = 'Ku soo dhawoow SH MAXAMEDNUR · مرحباً بك';
 const WELCOME_BODY =
   'Akoonkaaga waa la sameeyay. Halkan waxaad ka heli doontaa duruusta Sheekh Maxamednuur Ibraahim: fanniyada, kutubta iyo casharrada. ' +
   'Your account is ready: the lessons of Sheikh Maxamednur Ibrahim in one place.';
-
-/** Sends once per dedupe key and records the result without storing the address. */
-export async function deliver(deps: Deps, kind: 'welcome' | 'admin_notice', key: string, to: string, mail: Mail) {
-  const hash = Array.from(
-    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(to.toLowerCase()))),
-    (b) => b.toString(16).padStart(2, '0'),
-  ).join('');
-  // A failed send may be retried; a queued or sent one may not.
-  const claimed = await deps.db.query(
-    `insert into public.email_logs (tenant_id, kind, locale, recipient_hash, recipient_domain, dedupe_key, status)
-     values ($1, $2, 'so', $3, $4, $5, 'queued')
-     on conflict (dedupe_key) do update set status = 'queued' where email_logs.status = 'failed'
-     returning id`,
-    [deps.tenantId, kind, hash, to.split('@')[1] ?? '', key],
-  );
-  if (!claimed.length) return;
-  let provider: string | null = null;
-  try {
-    provider = await deps.send(to, mail.subject, mail.html, mail.text);
-  } catch {
-    provider = null;
-  }
-  await deps.db.query(
-    `update public.email_logs set status = $2, provider_id = $3, sent_at = case when $2 = 'sent' then now() end where id = $1`,
-    [claimed[0].id, provider ? 'sent' : 'failed', provider],
-  );
-}
 
 async function reports(deps: Deps, req: Request, id?: string): Promise<Response> {
   if (req.method === 'GET' && !id) {
@@ -72,13 +44,6 @@ async function reports(deps: Deps, req: Request, id?: string): Promise<Response>
        returning id, kind, subject, status, created_at`,
       [deps.tenantId, user.id, kind, subject, message],
     );
-    await deliver(deps, 'admin_notice', `report:${row.id}`, user.email, reportReceivedEmail(subject));
-    const admins = await deps.db.query(
-      `select a.email from private.auth_users a join public.platform_admins p on p.user_id = a.id where a.email is not null`,
-    );
-    for (const [i, a] of admins.entries()) {
-      await deliver(deps, 'admin_notice', `report-admin:${row.id}:${i}`, a.email, adminReportEmail(kind, subject, deps.siteUrl));
-    }
     return json({ data: row }, 201);
   }
   if (req.method === 'PATCH' && id) {
@@ -97,13 +62,6 @@ async function reports(deps: Deps, req: Request, id?: string): Promise<Response>
       [uuid(id), deps.tenantId, status, reply, staff.id],
     );
     if (!row) throw new HttpError(404, 'Not found');
-    if (reply) {
-      const [owner] = await deps.db.query('select email from private.auth_users where id = $1', [row.user_id]);
-      if (owner?.email) {
-        await deliver(deps, 'admin_notice', `reply:${row.id}:${new Date(row.replied_at).getTime()}`, owner.email,
-          reportReplyEmail(row.subject, reply));
-      }
-    }
     return json({ data: { id: row.id, status: row.status, reply: row.reply } });
   }
   throw new HttpError(405, 'Method not allowed');
@@ -134,7 +92,7 @@ export async function handle(deps: Deps, req: Request): Promise<Response> {
       const user = await requireUser(deps, req);
       const created = await join(deps, user);
       if (created) {
-        // A personal welcome under Notifications; the email goes too when email sending is set up.
+        // A personal welcome under Notifications.
         const [note] = await deps.db.query(
           `insert into public.notifications (tenant_id, title, body, kind, audience, status, sent_count, sent_at)
            values ($1, $2, $3, 'message', 'single', 'sent', 1, now()) returning id`,
@@ -143,7 +101,6 @@ export async function handle(deps: Deps, req: Request): Promise<Response> {
           'insert into public.notification_recipients (notification_id, tenant_id, user_id) values ($1, $2, $3) on conflict do nothing',
           [note.id, deps.tenantId, user.id]);
       }
-      await deliver(deps, 'welcome', `welcome:${user.id}`, user.email, welcomeEmail(user.name, deps.siteUrl));
       return json({ data: { joined: true, created } });
     }
     if (resource === 'me' && id === 'notifications' && req.method === 'GET') {

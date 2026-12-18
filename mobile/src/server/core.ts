@@ -11,8 +11,6 @@ export type Deps = {
   verify: (token: string) => Promise<User | null>;
   /** Signed R2 URL, or null when storage is not configured. */
   sign: (key: string, method: 'GET' | 'PUT', contentType?: string) => Promise<string | null>;
-  /** Sends one email. Returns the provider id, or null when email is not configured. */
-  send: (to: string, subject: string, html: string, text: string) => Promise<string | null>;
   siteUrl: string;
 };
 

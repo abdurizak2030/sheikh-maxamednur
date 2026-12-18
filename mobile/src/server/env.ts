@@ -1,4 +1,4 @@
-/** Wires the handler to Neon (database and Neon Auth), R2 and Resend from environment variables. */
+/** Wires the handler to Neon (database and Neon Auth) and R2 from environment variables. */
 import { neon } from '@neondatabase/serverless';
 import { AwsClient } from 'aws4fetch';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -93,18 +93,6 @@ export function deps(): Deps {
         aws: { signQuery: true },
       });
       return signed.url;
-    },
-    async send(to, subject, html, textBody) {
-      const apiKey = read('RESEND_API_KEY');
-      const from = read('EMAIL_FROM');
-      if (!apiKey || !from) return null;
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ from, to: [to], subject, html, text: textBody }),
-      });
-      if (!res.ok) return null;
-      return ((await res.json()) as { id?: string }).id ?? null;
     },
   };
 }
