@@ -21,7 +21,6 @@ const deps: Deps = {
   db: { query: async (q, p = []) => (await pg.query(q, p as any[])).rows as any[] },
   verify: async (token) => users[token] ?? null,
   sign: async () => null,
-  send: async () => null,
 };
 
 async function call(method: string, path: string, who?: string, data?: unknown) {

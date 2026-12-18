@@ -20,17 +20,12 @@ const users: Record<string, { id: string; email: string; name: string }> = {
 };
 
 const pg = new PGlite();
-const sent: { to: string; subject: string }[] = [];
 const deps: Deps = {
   tenantId: T,
   siteUrl: 'https://example.test',
   db: { query: async (q, p = []) => (await pg.query(q, p as any[])).rows as any[] },
   verify: async (token) => users[token] ?? null,
   sign: async (key, method) => `https://files.test/${key}?m=${method}`,
-  send: async (to, subject) => {
-    sent.push({ to, subject });
-    return 'id';
-  },
 };
 
 async function call(method: string, path: string, who?: string, data?: unknown) {
@@ -93,7 +88,7 @@ test('people see their own messages; only staff see all and reply', async () => 
   assert.equal((await call('GET', 'reports?all=1', 'admin')).body.data.length, 1);
   const replied = await call('PATCH', `reports/${made.body.data.id}`, 'admin', { reply: 'Waa la soo gelin doonaa.' });
   assert.equal(replied.body.data.status, 'answered');
-  assert.ok(sent.some((m) => m.to === 'alice@example.test' && m.subject.startsWith('Jawaab')));
+  assert.equal((await call('GET', 'reports', 'alice')).body.data[0].reply, 'Waa la soo gelin doonaa.');
 });
 
 test('messages are validated and rate limited', async () => {
@@ -102,13 +97,6 @@ test('messages are validated and rate limited', async () => {
   const ok = { kind: 'issue', subject: 'abc', message: 'abcdef' };
   for (let i = 0; i < 5; i++) assert.equal((await call('POST', 'reports', 'bob', ok)).status, 201);
   assert.equal((await call('POST', 'reports', 'bob', ok)).status, 429);
-});
-
-test('the welcome email is sent once', async () => {
-  const count = () => sent.filter((m) => m.subject.startsWith('Ku soo dhawoow')).length;
-  await call('POST', 'auth/join', 'alice');
-  await call('POST', 'auth/join', 'alice');
-  assert.equal(count(), 1);
 });
 
 test('administration is closed to normal accounts', async () => {

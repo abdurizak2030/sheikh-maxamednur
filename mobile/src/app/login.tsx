@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { GoogleButton } from '@/components/GoogleButton';
+import { PasswordField } from '@/components/PasswordField';
 import { Button, Card, Field, Logo, Message, Screen, T } from '@/components/ui';
 import { auth, useAuth, type Result } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
+import { passwordStrength } from '@/lib/password';
 import { prefs } from '@/lib/prefs';
 
 export default function Login() {
@@ -16,6 +18,7 @@ export default function Login() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [repeat, setRepeat] = useState('');
   const [result, setResult] = useState<Result>();
   const [busy, setBusy] = useState('');
 
@@ -37,6 +40,8 @@ export default function Login() {
 
   const submit = () => {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setResult({ ok: false, message: 'badEmail' });
+    if (creating && passwordStrength(password) === 'weak') return setResult({ ok: false, message: 'passwordTooWeak' });
+    if (creating && password !== repeat) return setResult({ ok: false, message: 'passwordMismatch' });
     run('email', async () => {
       const r = await (creating ? auth.register(name, email, password) : auth.signIn(email, password));
       if (r.message === 'confirmEmail' || r.message === 'notConfirmed') setNeedCode(true);
@@ -82,12 +87,16 @@ export default function Login() {
           {creating ? <Field label={t.fullName} value={name} onChangeText={setName} autoComplete="name" /> : null}
           <Field label={t.email} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email"
             keyboardType="email-address" />
-          <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
-            autoComplete={creating ? 'new-password' : 'current-password'} onSubmitEditing={submit} />
+          <PasswordField label={t.password} value={password} onChangeText={setPassword} showStrength={creating}
+            autoComplete={creating ? 'new-password' : 'current-password'} onSubmitEditing={creating ? undefined : submit} />
+          {creating ? (
+            <PasswordField label={t.confirmPassword} value={repeat} onChangeText={setRepeat} autoComplete="new-password"
+              onSubmitEditing={submit} />
+          ) : null}
           {result ? <Message good={result.ok} text={t[result.message]} /> : null}
-          <Button label={creating ? t.register : t.signIn} busy={busy === 'email'} disabled={!email || !password}
+          <Button label={creating ? t.register : t.signIn} busy={busy === 'email'} disabled={!email || !password || (creating && !repeat)}
             onPress={submit} />
-          <Pressable accessibilityRole="button" onPress={() => { setCreating(!creating); setResult(undefined); }}>
+          <Pressable accessibilityRole="button" onPress={() => { setCreating(!creating); setRepeat(''); setResult(undefined); }}>
             <Text className="text-center font-semibold text-accent">{creating ? t.haveAccount : t.noAccount}</Text>
           </Pressable>
           {!creating ? (

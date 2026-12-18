@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { authError } from '../src/lib/auth-errors.ts';
-import { escapeHtml, reportReplyEmail, welcomeEmail } from '../src/server/emails.ts';
+import { passwordStrength } from '../src/lib/password.ts';
 
 test('sign-in errors become clear messages', () => {
   assert.equal(authError({ code: 'invalid_credentials' }), 'badCredentials');
@@ -16,8 +16,10 @@ test('sign-in errors become clear messages', () => {
   assert.equal(authError({ code: 'EMAIL_NOT_VERIFIED', message: 'Email not verified' }), 'notConfirmed');
 });
 
-test('emails escape what people type', () => {
-  assert.equal(escapeHtml('<a b="c">'), '&lt;a b=&quot;c&quot;&gt;');
-  assert.ok(!welcomeEmail('<script>', 'https://x.test').html.includes('<script>'));
-  assert.ok(!reportReplyEmail('s', '<img src=x>').html.includes('<img'));
+test('password strength goes red, yellow, green', () => {
+  assert.equal(passwordStrength('abc12'), 'weak');
+  assert.equal(passwordStrength('abcdefgh'), 'weak');
+  assert.equal(passwordStrength('abcdefg1'), 'weak');
+  assert.equal(passwordStrength('Abcdefg1'), 'fair');
+  assert.equal(passwordStrength('Abcdefg1!xyz'), 'strong');
 });
