@@ -5,7 +5,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
 import { serverRequest, serverEnabled } from './server';
-import { authError, type AuthMessage } from './auth-errors';
+import { authError, signUpMessage, type AuthMessage } from './auth-errors';
 import { neon, neonUrl, type Session } from './neon';
 
 const web = Platform.OS === 'web';
@@ -33,7 +33,10 @@ export const auth = {
       password,
       options: { data: { displayName: name.trim() }, emailRedirectTo: emailReturn() },
     });
-    if (error) return { ok: false, message: authError(error) };
+    if (error) {
+      const message = signUpMessage(error);
+      return { ok: message === 'confirmEmail', message };
+    }
     return { ok: true, message: data.session ? 'registered' : 'confirmEmail' };
   },
   async google(): Promise<Result> {

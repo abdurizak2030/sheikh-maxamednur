@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { authError } from '../src/lib/auth-errors.ts';
+import { authError, signUpMessage } from '../src/lib/auth-errors.ts';
 import { passwordStrength } from '../src/lib/password.ts';
 
 test('sign-in errors become clear messages', () => {
@@ -22,4 +22,9 @@ test('password strength goes red, yellow, green', () => {
   assert.equal(passwordStrength('abcdefg1'), 'weak');
   assert.equal(passwordStrength('Abcdefg1'), 'fair');
   assert.equal(passwordStrength('Abcdefg1!xyz'), 'strong');
+});
+
+test('a sign-up that still needs its email code goes to the code step', () => {
+  assert.equal(signUpMessage({ code: 'session_not_found', message: 'Failed to retrieve user session' }), 'confirmEmail');
+  assert.equal(signUpMessage({ code: 'USER_ALREADY_EXISTS', message: 'User already exists' }), 'exists');
 });
