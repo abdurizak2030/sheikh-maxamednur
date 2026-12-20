@@ -15,7 +15,7 @@ const so = {
   rewind: '15 ilbiriqsi dib', favorite: 'Jecel', seek: 'U bood', close: 'Xidh', categories: 'Qaybaha', otherVideos: 'Muuqaallo kale',
   users: 'Isticmaalayaasha', makeEditor: 'Ka dhig tifaftire', makeMember: 'Ka dhig xubin', suspend: 'Hakad geli',
   activate: 'Dib u fur', videoLink: 'Xiriirka YouTube ama Vimeo (https)', uploadVideo: 'Soo geli muuqaal (fayl)', videoFile: 'Muuqaal', orLink: 'Ama, haddii aad rabto, xiriir YouTube/Vimeo:',
-  privacy: 'Asturnaanta', deleteAccount: 'Tirtir akoonka', deleteNote: 'Akoonkaaga iyo xogtaada (jecelyada, liisaska, taariikhda dhageysiga, fariimaha) si buuxda ayaa loo tirtiraa. Lama soo celin karo.', deleteConfirm: 'Haa, tirtir akoonkayga', accountDeleted: 'Akoonka waa la tirtiray',
+  privacy: 'Asturnaanta', deleteAccount: 'Tirtir akoonka', deleteNote: 'Akoonkaaga iyo xogtaada (jecelyada, liisaska, taariikhda dhageysiga, fariimaha) si buuxda ayaa loo tirtiraa. Lama soo celin karo.', deleteConfirm: 'Haa, tirtir akoonkayga', accountDeleted: 'Akoonka waa la tirtiray', deleteHow: 'Sida loo tirtiro akoonka SH MAXAMEDNUR', deleteSteps: '1. Soo gal akoonkaaga (app-ka ama website-kan).\n2. Fur Dejinta, kadib Tirtir akoonka.\n3. Riix "Haa, tirtir akoonkayga".\nWaxa la tirtirayo: akoonka (magaca iyo iimaylka), jecelyada, liisaska, taariikhda dhageysiga, kutubta aad calaamadisay inaad dhammeysay iyo fariimaha aad u dirtay maamulka. Wax xog ah lama hayo kadib.',
   playlist: 'Liis', getApp: 'Soo deji app-ka', soon: 'dhowaan',
   messages: 'Fariimaha', noMessages: 'Weli fariin lama soo dirin', sendNotice: 'Dir ogeysiis', noticeTitle: 'Cinwaanka ogeysiiska', noticeBody: 'Qoraalka ogeysiiska', cover: 'Sawirka daboolka', welcomeHome: 'Ku soo dhawoow SH MAXAMEDNUR! Akoonkaaga waa diyaar.', dismiss: 'Xir',
 };
@@ -37,7 +37,7 @@ const en: More = {
   rewind: 'Back 15 seconds', favorite: 'Favorite', seek: 'Seek', close: 'Close', categories: 'Categories', otherVideos: 'Other videos',
   users: 'Users', makeEditor: 'Make editor', makeMember: 'Make member', suspend: 'Suspend',
   activate: 'Reactivate', videoLink: 'YouTube or Vimeo link (https)', uploadVideo: 'Upload video file', videoFile: 'Video', orLink: 'Or, if you prefer, a YouTube/Vimeo link:',
-  privacy: 'Privacy', deleteAccount: 'Delete account', deleteNote: 'Your account and its data (favorites, playlists, listening history, messages) are deleted for good. This cannot be undone.', deleteConfirm: 'Yes, delete my account', accountDeleted: 'The account was deleted',
+  privacy: 'Privacy', deleteAccount: 'Delete account', deleteNote: 'Your account and its data (favorites, playlists, listening history, messages) are deleted for good. This cannot be undone.', deleteConfirm: 'Yes, delete my account', accountDeleted: 'The account was deleted', deleteHow: 'How to delete your SH MAXAMEDNUR account', deleteSteps: '1. Sign in to your account (in the app or on this website).\n2. Open Settings, then Delete account.\n3. Tap "Yes, delete my account".\nWhat is deleted: your account (name and email), favorites, playlists, listening history, the books you marked as finished and the messages you sent to the admins. Nothing is kept afterwards.',
   playlist: 'Playlist', getApp: 'Get the app', soon: 'coming soon',
   messages: 'Messages', noMessages: 'No messages yet', sendNotice: 'Send notification', noticeTitle: 'Notification title', noticeBody: 'Notification text', cover: 'Cover image', welcomeHome: 'Welcome to SH MAXAMEDNUR! Your account is ready.', dismiss: 'Close',
 };
@@ -58,7 +58,7 @@ const ar: More = {
   rewind: 'إرجاع ١٥ ثانية', favorite: 'مفضلة', seek: 'انتقال', close: 'إغلاق', categories: 'الأقسام', otherVideos: 'مقاطع أخرى',
   users: 'المستخدمون', makeEditor: 'تعيين محرراً', makeMember: 'تعيين عضواً', suspend: 'إيقاف الحساب',
   activate: 'إعادة التفعيل', videoLink: 'رابط يوتيوب أو فيميو (https)', uploadVideo: 'رفع ملف فيديو', videoFile: 'فيديو', orLink: 'أو، إن شئت، رابط يوتيوب/فيميو:',
-  privacy: 'الخصوصية', deleteAccount: 'حذف الحساب', deleteNote: 'يُحذف حسابك وبياناته (المفضلة والقوائم وسجل الاستماع والرسائل) نهائيًا، ولا يمكن التراجع.', deleteConfirm: 'نعم، احذف حسابي', accountDeleted: 'تم حذف الحساب',
+  privacy: 'الخصوصية', deleteAccount: 'حذف الحساب', deleteNote: 'يُحذف حسابك وبياناته (المفضلة والقوائم وسجل الاستماع والرسائل) نهائيًا، ولا يمكن التراجع.', deleteConfirm: 'نعم، احذف حسابي', accountDeleted: 'تم حذف الحساب', deleteHow: 'كيفية حذف حساب SH MAXAMEDNUR', deleteSteps: '1. سجّل الدخول إلى حسابك (في التطبيق أو على هذا الموقع).\n2. افتح الإعدادات، ثم حذف الحساب.\n3. اضغط "نعم، احذف حسابي".\nما يُحذف: حسابك (الاسم والبريد الإلكتروني)، والمفضلة، والقوائم، وسجل الاستماع، والكتب التي أنهيتها، والرسائل التي أرسلتها إلى الإدارة. لا نحتفظ بشيء بعد ذلك.',
   playlist: 'قائمة', getApp: 'حمّل التطبيق', soon: 'قريبًا',
   messages: 'الرسائل', noMessages: 'لا توجد رسائل بعد', sendNotice: 'إرسال إشعار', noticeTitle: 'عنوان الإشعار', noticeBody: 'نص الإشعار', cover: 'صورة الغلاف', welcomeHome: 'مرحباً بك في SH MAXAMEDNUR! حسابك جاهز.', dismiss: 'إغلاق',
 };

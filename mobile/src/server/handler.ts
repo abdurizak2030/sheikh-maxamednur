@@ -84,6 +84,8 @@ export async function handle(deps: Deps, req: Request): Promise<Response> {
       if (admin) throw new HttpError(409, 'The main administrator account cannot be deleted here');
       // App data goes with the account (favorites, playlists, history, profile, reports); content
       // the person published stays, with the author left empty.
+      // kitaab_completions has no foreign key to the user, so it is cleared by hand.
+      await deps.db.query('delete from public.kitaab_completions where user_id = $1', [user.id]);
       await deps.db.query('delete from private.auth_users where id = $1', [user.id]);
       await deps.db.query('delete from neon_auth."user" where id = $1', [user.neonId ?? user.id]);
       return json({ data: { deleted: true } });

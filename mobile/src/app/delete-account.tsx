@@ -31,6 +31,11 @@ export default function DeleteAccount() {
 
   return (
     <Screen back narrow title={t.deleteAccount}>
+      {/* Shown signed out too: Google Play asks that the deletion page names the app, gives the steps and says what is deleted. */}
+      <Card>
+        <T className="font-bold text-white">{t.deleteHow}</T>
+        <T className="text-muted">{t.deleteSteps}</T>
+      </Card>
       <SignInGate>
         <Card>
           <T className="text-white">{t.deleteNote}</T>
