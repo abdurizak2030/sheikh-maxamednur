@@ -17,3 +17,12 @@ export function authError(error: { message?: string; code?: string; status?: num
   if (text.includes('email') && text.includes('invalid')) return 'badEmail';
   return 'authFailed';
 }
+
+/**
+ * After a sign-up, Neon Auth's adapter reports "session_not_found" when the account was made but
+ * still needs its email code: that is the code step, not a failure.
+ */
+export function signUpMessage(error: { message?: string; code?: string; status?: number }): AuthMessage {
+  if (error.code === 'session_not_found') return 'confirmEmail';
+  return authError(error);
+}
