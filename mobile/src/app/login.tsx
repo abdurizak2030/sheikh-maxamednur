@@ -2,6 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { CodeBoxes } from '@/components/CodeBoxes';
+import { CodeTimer } from '@/components/CodeTimer';
 import { GoogleButton } from '@/components/GoogleButton';
 import { PasswordField } from '@/components/PasswordField';
 import { Button, Card, Field, Logo, Message, Screen, T } from '@/components/ui';
@@ -12,7 +14,7 @@ import { prefs } from '@/lib/prefs';
 
 export default function Login() {
   const { t } = useI18n();
-  const { session } = useAuth();
+  const { session, refresh } = useAuth();
   const { next } = useLocalSearchParams<{ next?: string }>();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -37,6 +39,16 @@ export default function Login() {
   const [code, setCode] = useState('');
   // A new email account, or one never confirmed, needs the code Neon sent to that address.
   const [needCode, setNeedCode] = useState(false);
+  // When the last code was sent: Neon's codes last five minutes.
+  const [sentAt, setSentAt] = useState(0);
+  const [expired, setExpired] = useState(false);
+  const codeSent = () => { setSentAt(Date.now()); setExpired(false); setCode(''); };
+
+  // A finished sign-in goes straight in, even when the auth client sends no event.
+  const enter = async (r: Result) => {
+    if (r.ok && (r.message === 'signedIn' || r.message === 'registered')) await refresh().catch(() => null);
+    return r;
+  };
 
   const submit = () => {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setResult({ ok: false, message: 'badEmail' });
@@ -44,8 +56,11 @@ export default function Login() {
     if (creating && password !== repeat) return setResult({ ok: false, message: 'passwordMismatch' });
     run('email', async () => {
       const r = await (creating ? auth.register(name, email, password) : auth.signIn(email, password));
-      if (r.message === 'confirmEmail' || r.message === 'notConfirmed') setNeedCode(true);
-      return r;
+      if (r.message === 'confirmEmail' || r.message === 'notConfirmed') {
+        codeSent();
+        setNeedCode(true);
+      }
+      return enter(r);
     });
   };
 
@@ -67,13 +82,17 @@ export default function Login() {
         <Card>
           <T className="text-white">{t.confirmEmail}</T>
           <T className="text-muted">{email.trim()}</T>
-          <Field label={t.code} value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 8))}
-            keyboardType="number-pad" autoComplete="one-time-code" />
+          <CodeBoxes label={t.code} value={code} onChange={setCode} />
+          <CodeTimer sentAt={sentAt} seconds={300} onExpired={() => setExpired(true)} />
           {result && result.message !== 'confirmEmail' && result.message !== 'notConfirmed'
             ? <Message good={result.ok} text={t[result.message]} /> : null}
-          <Button label={t.verify} busy={busy === 'code'} disabled={code.length < 4}
-            onPress={() => run('code', () => auth.verifyCode(email, code, password))} />
-          <Pressable accessibilityRole="button" onPress={() => run('resend', () => auth.resendCode(email))}>
+          <Button label={t.verify} busy={busy === 'code'} disabled={code.length < 6 || expired}
+            onPress={() => run('code', async () => enter(await auth.verifyCode(email, code, password)))} />
+          <Pressable accessibilityRole="button" onPress={() => run('resend', async () => {
+            const r = await auth.resendCode(email);
+            if (r.ok) codeSent();
+            return r;
+          })}>
             <Text className="text-center font-semibold text-accent">{t.resendCode}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => { setNeedCode(false); setCode(''); setResult(undefined); }}>
