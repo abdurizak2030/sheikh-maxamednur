@@ -90,8 +90,14 @@ export const auth = {
   },
 };
 
-type State = { session: Session | null; ready: boolean; staff: boolean; welcome: boolean; dismissWelcome: () => void };
-const Context = createContext<State>({ session: null, ready: false, staff: false, welcome: false, dismissWelcome: () => {} });
+type State = {
+  session: Session | null; ready: boolean; staff: boolean; welcome: boolean; dismissWelcome: () => void;
+  /** Reads the session again, for sign-ins that finish without an auth event. */
+  refresh: () => Promise<Session | null>;
+};
+const Context = createContext<State>({
+  session: null, ready: false, staff: false, welcome: false, dismissWelcome: () => {}, refresh: async () => null,
+});
 export const useAuth = () => use(Context);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -124,6 +130,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => {});
   }, [userId, signedIn]);
 
+  const refresh = async () => {
+    if (!neon) return null;
+    const { data } = await neon.getSession();
+    const next = (data.session as Session | null) ?? null;
+    setSession(next);
+    return next;
+  };
+
   const staff = !!userId && staffFor === userId;
-  return <Context value={{ session, ready, staff, welcome, dismissWelcome: () => setWelcome(false) }}>{children}</Context>;
+  return (
+    <Context value={{ session, ready, staff, welcome, dismissWelcome: () => setWelcome(false), refresh }}>{children}</Context>
+  );
 }
