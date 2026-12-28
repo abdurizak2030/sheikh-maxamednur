@@ -1,7 +1,7 @@
 # Builds the Android App Bundle (.aab) for Google Play on GitHub, without Expo's cloud build.
 # Runs on a push to this branch, or by hand from the Actions tab (Run workflow).
 #
-# Signing, easiest way: add one repository secret, EXPO_TOKEN (an access token from
+# Signing, easiest way: add one repository secret, EXPO_TOKEN (or SH), an access token from
 # expo.dev > Account settings > Access tokens). The build then runs on GitHub with
 # "eas build --local", which takes the upload keystore that Expo already holds for
 # com.duruus.maxamednur and does not use Expo's monthly cloud builds.
@@ -63,7 +63,7 @@ jobs:
       - name: Check for an Expo token
         id: expo
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN || secrets.SH }}
         run: |
           if [ -n "$EXPO_TOKEN" ]; then echo "token=true" >> "$GITHUB_OUTPUT"; else echo "token=false" >> "$GITHUB_OUTPUT"; fi
 
@@ -71,7 +71,7 @@ jobs:
       - name: Build and sign with Expo's keystore (eas build --local)
         if: steps.expo.outputs.token == 'true'
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN || secrets.SH }}
         run: |
           npm install -g eas-cli@latest
           mkdir -p android/app/build/outputs/bundle/release
