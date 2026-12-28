@@ -1,8 +1,13 @@
 # Builds the Android App Bundle (.aab) for Google Play on GitHub, without Expo's cloud build.
 # Runs on a push to this branch, or by hand from the Actions tab (Run workflow).
 #
-# Signing: add these repository secrets (Settings > Secrets and variables > Actions)
-# from the keystore that Expo holds for com.duruus.maxamednur:
+# Signing, easiest way: add one repository secret, EXPO_TOKEN (an access token from
+# expo.dev > Account settings > Access tokens). The build then runs on GitHub with
+# "eas build --local", which takes the upload keystore that Expo already holds for
+# com.duruus.maxamednur and does not use Expo's monthly cloud builds.
+#
+# Other way: add these repository secrets (Settings > Secrets and variables > Actions)
+# from that keystore:
 #   ANDROID_KEYSTORE_BASE64   the .jks file as one base64 line
 #   ANDROID_KEYSTORE_PASSWORD
 #   ANDROID_KEY_ALIAS
@@ -55,10 +60,31 @@ jobs:
       - name: Install packages
         run: npm ci
 
+      - name: Check for an Expo token
+        id: expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "$EXPO_TOKEN" ]; then echo "token=true" >> "$GITHUB_OUTPUT"; else echo "token=false" >> "$GITHUB_OUTPUT"; fi
+
+      # With EXPO_TOKEN: build on this runner with Expo's stored keystore and version code.
+      - name: Build and sign with Expo's keystore (eas build --local)
+        if: steps.expo.outputs.token == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npm install -g eas-cli@latest
+          mkdir -p android/app/build/outputs/bundle/release
+          eas build --local --non-interactive --platform android --profile production \
+            --output android/app/build/outputs/bundle/release/app-release.aab
+          echo "VERSION_CODE=eas" >> "$GITHUB_ENV"
+
       - name: Generate the Android project
+        if: steps.expo.outputs.token != 'true'
         run: npx expo prebuild --platform android --clean --no-install
 
       - name: Set the version code
+        if: steps.expo.outputs.token != 'true'
         run: |
           # Expo's preview build used versionCode 1, so start above it.
           VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))
@@ -67,6 +93,7 @@ jobs:
           grep -E "versionCode|versionName" android/app/build.gradle
 
       - name: Write the upload keystore
+        if: steps.expo.outputs.token != 'true'
         id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -80,6 +107,7 @@ jobs:
           fi
 
       - name: Build the release bundle
+        if: steps.expo.outputs.token != 'true'
         working-directory: mobile/android
         env:
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -101,14 +129,14 @@ jobs:
         run: |
           ls -l
           keytool -printcert -jarfile app-release.aab | grep -E "Owner|SHA256:" | head -2
-          if [ "${{ steps.keystore.outputs.signed }}" = "true" ] && keytool -printcert -jarfile app-release.aab | grep -q "CN=Android Debug"; then
+          if [ "${{ steps.keystore.outputs.signed }}${{ steps.expo.outputs.token }}" != "falsefalse" ] && keytool -printcert -jarfile app-release.aab | grep -q "CN=Android Debug"; then
             echo "::error::The bundle is still signed with the debug key."; exit 1
           fi
           mv app-release.aab "sh-maxamednur-${VERSION_CODE}.aab"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.keystore.outputs.signed == 'true' && 'sh-maxamednur-aab-play' || 'sh-maxamednur-aab-debug-signed-test' }}
+          name: ${{ (steps.keystore.outputs.signed == 'true' || steps.expo.outputs.token == 'true') && 'sh-maxamednur-aab-play' || 'sh-maxamednur-aab-debug-signed-test' }}
           path: mobile/android/app/build/outputs/bundle/release/*.aab
           retention-days: 7
           if-no-files-found: error
