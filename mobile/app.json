@@ -61,7 +61,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "SH ANWAR uses your photos so you can choose a profile picture.",
+          "photosPermission": "SH MAXAMEDNUR uses your photos so you can choose a profile picture.",
           "cameraPermission": false,
           "microphonePermission": false
         }
