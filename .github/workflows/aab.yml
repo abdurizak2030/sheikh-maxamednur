@@ -1,0 +1,57 @@
+# Builds the signed .aab for Google Play on GitHub, without using Expo's build minutes.
+# EAS runs locally on the runner and takes the upload key and the version number from Expo,
+# so the only secret needed is EXPO_TOKEN. Nothing is submitted to Google Play.
+name: Play AAB
+
+on:
+  push:
+    branches: [build/aab]
+  workflow_dispatch:
+
+permissions:
+  contents: write # to attach the .aab to a release
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      # Public addresses only (they ship inside every copy of the app).
+      EXPO_PUBLIC_API_URL: https://sh-maxamednur.vercel.app/api/v1
+      EXPO_PUBLIC_NEON_AUTH_URL: https://ep-shy-base-baxg271i.neonauth.c-8.eu-central-1.aws.neon.tech/neondb/auth
+      EXPO_PUBLIC_SITE_URL: https://sh-maxamednur.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/*.test.ts
+      - name: Build the app bundle
+        env:
+          # SH is the name the Expo token was saved under.
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN || secrets.SH }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "Add the EXPO_TOKEN secret in the repository settings first."; exit 1; fi
+          npx --yes eas-cli@28.3.1 build --platform android --profile production --local --non-interactive --output "$RUNNER_TEMP/sh-maxamednur.aab"
+      - name: Check the signature
+        run: |
+          keytool -printcert -jarfile "$RUNNER_TEMP/sh-maxamednur.aab" > "$RUNNER_TEMP/cert.txt"
+          grep "SHA256:" "$RUNNER_TEMP/cert.txt"
+          if grep -q "CN=Android Debug" "$RUNNER_TEMP/cert.txt"; then echo "Signed with the debug key."; exit 1; fi
+      - name: Publish the .aab
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "aab-$GITHUB_RUN_NUMBER" "$RUNNER_TEMP/sh-maxamednur.aab" \
+            --target "$GITHUB_SHA" --prerelease --title "Play bundle $GITHUB_RUN_NUMBER" \
+            --notes "Built from $GITHUB_REF_NAME. Not submitted to Google Play."

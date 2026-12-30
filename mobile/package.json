@@ -1,7 +1,7 @@
 {
   "name": "sh-maxamednur",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
     "@config-plugins/react-native-blob-util": "^14.0.2",
     "@config-plugins/react-native-pdf": "^14.0.2",
@@ -18,6 +18,7 @@
     "expo-audio": "~58.0.12",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
     "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.5",
     "expo-file-system": "~58.0.15",

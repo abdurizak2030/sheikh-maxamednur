@@ -25,10 +25,7 @@
       ],
       "permissions": [
         "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.ACCESS_NETWORK_STATE",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"
+        "android.permission.ACCESS_NETWORK_STATE"
       ]
     },
     "web": {
@@ -61,7 +58,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "SH ANWAR uses your photos so you can choose a profile picture.",
+          "photosPermission": "SH MAXAMEDNUR uses your photos so you can choose a profile picture.",
           "cameraPermission": false,
           "microphonePermission": false
         }
