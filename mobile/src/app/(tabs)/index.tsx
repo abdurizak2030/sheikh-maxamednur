@@ -10,7 +10,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AppBadges } from '@/components/AppBadges';
 import { Heading } from '@/components/Heading';
 import { SubjectTile, TileGrid } from '@/components/SubjectTile';
-import { Gradient, Grid, Logo, Query, Row, Screen, T, colors, gradient, useWide, logo, type IconName } from '@/components/ui';
+import { Gradient, Grid, Query, Row, Screen, T, colors, useWide, logo, type IconName } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useAlbums, useConfig, useLessons, useSubjects, useVideos, type Lesson } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';

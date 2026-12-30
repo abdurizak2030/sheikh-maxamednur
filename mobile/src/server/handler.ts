@@ -3,7 +3,7 @@ import { content } from './content.ts';
 import { library } from './library.ts';
 import { join } from './member.ts';
 import {
-  HttpError, body, isStaff, json, requireStaff, requireUser, text, uuid, type Deps, type User,
+  HttpError, body, isStaff, json, requireStaff, requireUser, text, uuid, type Deps,
 } from './core.ts';
 
 const WELCOME_TITLE = 'Ku soo dhawoow SH MAXAMEDNUR · مرحباً بك';

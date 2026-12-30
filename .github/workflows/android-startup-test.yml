@@ -1,10 +1,10 @@
 # Opens a release build of the app in an Android emulator and saves the crash log.
-# Used to find why the app closes as soon as it opens.
+# Fails if the app closes by itself in the first 45 seconds.
 name: Android startup test
 
 on:
   push:
-    branches: [claude/android-startup-test]
+    branches: [build/aab]
   workflow_dispatch:
 
 permissions:
@@ -57,9 +57,14 @@ jobs:
             adb logcat -c
             adb shell monkey -p com.duruus.maxamednur -c android.intent.category.LAUNCHER 1
             sleep 45
-            adb shell pidof com.duruus.maxamednur || echo "APP NOT RUNNING"
+            adb shell pidof com.duruus.maxamednur > ../pid.txt || echo "APP NOT RUNNING"
             adb logcat -d > ../logcat.txt
             adb shell screencap -p /sdcard/screen.png && adb pull /sdcard/screen.png ../screen.png || true
+      - name: The app must still be running
+        working-directory: .
+        run: |
+          if grep -A3 "FATAL EXCEPTION" logcat.txt | grep -q "Process: com.duruus.maxamednur"; then echo "The app crashed."; exit 1; fi
+          test -s pid.txt && echo "App running, pid $(cat pid.txt)"
       - name: Show the crash
         if: always()
         working-directory: .
